@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\ProductModel;
+use App\Models\TransactionModel;
 use Dompdf\Dompdf;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -86,6 +87,20 @@ class ProductController extends BaseController
         // data grafik (semua produk)
         $all = (new ProductModel())->findAll();
 
+        // --- TAMBAHAN: HITUNG PENDAPATAN & PENGELUARAN ---
+        // Gunakan backslash (\) di depan App agar terbaca dengan aman
+        $transactionModel = new \App\Models\TransactionModel();
+
+        // Menggunakan select() dengan raw string (false) untuk perkalian
+        $totalPendapatan = $transactionModel->select('SUM(qty * harga_satuan) as total', false)
+            ->where('type', 'keluar')
+            ->get()->getRow()->total ?? 0;
+
+        $totalPengeluaran = $transactionModel->select('SUM(qty * harga_satuan) as total', false)
+            ->where('type', 'masuk')
+            ->get()->getRow()->total ?? 0;
+        // -------------------------------------------------
+
         return view('products/index', [
             'products'          => $products,
             'pager'             => $pager,
@@ -98,9 +113,13 @@ class ProductController extends BaseController
             'direction'         => $direction,
             'chartLabels'       => array_column($all, 'nama_barang'),
             'chartStok'         => array_map('intval', array_column($all, 'stok')),
-            'statusTersedia'    => count(array_filter($all, fn ($p) => $p['stok'] > 5)),
-            'statusHampirHabis' => count(array_filter($all, fn ($p) => $p['stok'] >= 1 && $p['stok'] <= 5)),
-            'statusHabis'       => count(array_filter($all, fn ($p) => (int) $p['stok'] === 0)),
+            'statusTersedia'    => count(array_filter($all, fn($p) => $p['stok'] > 5)),
+            'statusHampirHabis' => count(array_filter($all, fn($p) => $p['stok'] >= 1 && $p['stok'] <= 5)),
+            'statusHabis'       => count(array_filter($all, fn($p) => (int) $p['stok'] === 0)),
+
+            // TAMBAHAN: Kirim data ke view
+            'totalPendapatan'   => $totalPendapatan,
+            'totalPengeluaran'  => $totalPengeluaran,
         ]);
     }
 

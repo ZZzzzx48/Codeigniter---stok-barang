@@ -13,7 +13,7 @@ class AuthController extends BaseController
     {
         // kalau sudah login, langsung ke produk
         if (session()->get('user')) {
-            return redirect()->to('products');
+            return redirect()->to(base_url('products'));
         }
 
         return view('login');
@@ -29,7 +29,7 @@ class AuthController extends BaseController
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()
-                ->with('login_error', 'email atau password salah');
+                ->with('login_error', 'Email atau password salah.');
         }
 
         $user = (new UserModel())
@@ -38,25 +38,26 @@ class AuthController extends BaseController
 
         if ($user && password_verify($this->request->getPost('password'), $user['password'])) {
             session()->regenerate();
+
+            // Menyimpan data user dalam bentuk array ke session 'user'
             session()->set('user', [
                 'id'    => $user['id'],
                 'name'  => $user['name'],
                 'email' => $user['email'],
-                'role'  => $user['role'],
+                'role'  => $user['role'], // Contoh isi: 'admin' atau 'staff'
             ]);
 
-            return redirect()->to('products');
+            return redirect()->to(base_url('products'));
         }
 
         return redirect()->back()->withInput()
-            ->with('login_error', 'email atau password salah');
+            ->with('login_error', 'Email atau password salah.');
     }
 
     // logout
     public function logout()
     {
         session()->destroy();
-
-        return redirect()->to('/');
+        return redirect()->to(base_url('/'));
     }
 }

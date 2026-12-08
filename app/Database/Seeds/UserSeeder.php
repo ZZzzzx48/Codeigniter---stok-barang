@@ -18,5 +18,14 @@ class UserSeeder extends Seeder
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+
+        $this->db->table('users')->insert([
+            'name'       => 'Staff',
+            'email'      => 'staff@stok.com',
+            'password'   => password_hash('staff123', PASSWORD_DEFAULT), // Password otomatis di-hash
+            'role'       => 'staff',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
     }
 }
